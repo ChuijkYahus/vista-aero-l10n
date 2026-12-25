@@ -25,7 +25,7 @@ public class TvDisplayTarget extends DisplayTarget {
             be = context.getTargetBlockEntity();
         }
         if (be instanceof TVBlockEntity tv) {
-            tv.setDirectContent(context.blockEntity().getBlockPos(), new DisplayTextContent(List.copyOf(text), line));
+            tv.setLinkedContent(context.blockEntity().getBlockPos(), new DisplayTextContent(List.copyOf(text), line));
         }
     }
 

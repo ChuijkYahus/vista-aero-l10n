@@ -60,12 +60,21 @@ public class VideoCableConnectorBlock extends DirectionalBlock implements ICable
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        Direction face = context.getClickedFace();
-        boolean twisted = face.getAxis() == Direction.Axis.Y && context.getHorizontalDirection().getAxis() == Direction.Axis.X;
-        BlockState state = this.defaultBlockState().setValue(FACING, face).setValue(TWISTED, twisted);
-        if (state.canSurvive(context.getLevel(), context.getClickedPos())) {
-            return state;
+        BlockState blockstate = this.defaultBlockState();
+        LevelReader levelreader = context.getLevel();
+        BlockPos blockpos = context.getClickedPos();
+        Direction[] adirection = context.getNearestLookingDirections();
+
+        for (Direction direction : adirection) {
+            Direction face = direction.getOpposite();
+            boolean twisted = face.getAxis() == Direction.Axis.Y && context.getHorizontalDirection().getAxis() == Direction.Axis.X;
+            //if (face == context.getClickedFace().getOpposite()) continue;
+            blockstate = blockstate.setValue(FACING, face).setValue(TWISTED, twisted);
+            if (blockstate.canSurvive(levelreader, blockpos)) {
+                return blockstate;
+            }
         }
+
         return null;
     }
 

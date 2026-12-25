@@ -3,6 +3,7 @@ package net.mehvahdjukaar.vista_aero;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.api.behaviour.display.DisplayTarget;
 import com.simibubi.create.api.registry.CreateRegistries;
+import net.createmod.ponder.foundation.PonderIndex;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
@@ -135,6 +136,7 @@ public class VistaAero {
             ClientHelper.addModelLayerRegistration(e ->
                     e.register(VistaModClient.VIEWFINDER_MODEL, VideoCameraModel::createMesh));
             ClientHelper.addClientSetup(() -> {
+                PonderIndex.addPlugin(new VistaAeroPonderPlugin());
                 ClientHelper.registerRenderType(BROADCAST_ANTENNA.get(), RenderType.cutout());
                 ClientHelper.registerRenderType(CASSETTE_PLAYER.get(), RenderType.cutout());
                 ClientHelper.registerRenderType(VIDEO_SWITCH.get(), RenderType.cutout());

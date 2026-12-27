@@ -1,2 +1,3 @@
-- display links can write on tvs and projectors
-- antennas will make their channel carry noise when they are too far away. buffed antenna range
+- added basic ponder
+- changed some models and textures slightly
+- cable has a sound

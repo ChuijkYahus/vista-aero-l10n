@@ -10,7 +10,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -216,7 +215,7 @@ public abstract class CablePlugBlockEntity extends BlockEntity {
         CableNetwork.markChanged(level, worldPosition);
         CableNetwork.markChanged(level, other.worldPosition);
 
-        level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.LEASH_KNOT_BREAK, SoundSource.BLOCKS, 1, 1);
+        level.playSound(null, mid.x, mid.y, mid.z, VistaAero.CABLE_BREAK_SOUND.get(), SoundSource.BLOCKS, 1, 1);
         ItemEntity drop = new ItemEntity(level, mid.x, mid.y, mid.z, new ItemStack(VistaAero.VIDEO_CABLE.get()));
         drop.setDefaultPickUpDelay();
         level.addFreshEntity(drop);
@@ -243,6 +242,7 @@ public abstract class CablePlugBlockEntity extends BlockEntity {
         if (assembling) return;
         int cut = this.unlinkAll();
         if (cut > 0) {
+            level.playSound(null, worldPosition, VistaAero.CABLE_BREAK_SOUND.get(), SoundSource.BLOCKS, 1, 1);
             Block.popResource(level, worldPosition, new ItemStack(VistaAero.VIDEO_CABLE.get(), cut));
         }
     }

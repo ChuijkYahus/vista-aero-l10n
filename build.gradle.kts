@@ -5,6 +5,9 @@ plugins {
 evaluationDependsOn(":common")
 
 val moonlight_version: String by extra
+mod {
+    additional.add("vista_min_version")
+}
 
 dependencies {
     compileOnly(rootProject.project(":common").sourceSets["main"].output)

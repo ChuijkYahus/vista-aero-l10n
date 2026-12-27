@@ -43,6 +43,7 @@ public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGog
 
     private int range = BASE_RANGE;
     private Map<BlockPos, Float> lastLinkStrength = Map.of();
+    private int waveTimer = 0;
 
     //same as create
     private Frequency frequencyFirst = Frequency.EMPTY;
@@ -242,7 +243,8 @@ public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGog
 
     public static void tick(Level level, BlockPos pos, BlockState state, BroadcastAntennaBlockEntity tile) {
         if (level.isClientSide) {
-            if (level.getGameTime() % 12 == 0) tile.spawnWaves();
+            //game time is frozen in ponder
+            if (tile.waveTimer++ % 12 == 0) tile.spawnWaves();
         } else if (level.getGameTime() % 10 == 0) {
             tile.updateRange();
             if (SableCompat.isOnSubLevel(level, pos)) {

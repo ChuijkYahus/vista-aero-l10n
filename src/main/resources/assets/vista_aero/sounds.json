@@ -1,0 +1,17 @@
+{
+  "item.video_cable.connect": {
+    "sounds": [
+      "vista_aero:item/video_cable_connect"
+    ],
+    "subtitle": "subtitles.vista_aero.video_cable.connect"
+  },
+  "item.video_cable.break": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.leash_knot.break",
+        "type": "event"
+      }
+    ],
+    "subtitle": "subtitles.vista_aero.video_cable.break"
+  }
+}

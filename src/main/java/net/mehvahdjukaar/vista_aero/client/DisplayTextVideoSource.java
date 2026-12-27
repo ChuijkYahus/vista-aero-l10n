@@ -14,7 +14,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public record DisplayTextVideoSource(DisplayTextContent content) implements IVideoSource {
@@ -33,8 +32,9 @@ public record DisplayTextVideoSource(DisplayTextContent content) implements IVid
     }
 
     private static class TextTexture extends RenderableDynamicTexture {
-        private final List<FlapTextLine> flapLines = new ArrayList<>();
+        private final TypewriterText typewriter = new TypewriterText(0xffffb545, 40, 60);
         private DisplayTextContent content = new DisplayTextContent(List.of(), 0);
+        private int textWidth = 0;
 
         public TextTexture(ResourceLocation id, int width, int height) {
             super(id, width, height, (TextTexture t) -> t.draw());
@@ -42,31 +42,32 @@ public record DisplayTextVideoSource(DisplayTextContent content) implements IVid
 
         private void setContent(DisplayTextContent content) {
             this.content = content;
-            List<Component> lines = content.lines();
-            while (flapLines.size() < lines.size()) {
-                flapLines.add(new FlapTextLine());
-            }
-            for (int i = 0; i < flapLines.size(); i++) {
-                flapLines.get(i).setText(i < lines.size() ? lines.get(i) : Component.empty());
-            }
+            typewriter.setText(content.lines());
         }
 
         private void draw() {
-            Minecraft mc = Minecraft.getInstance();
-            Font font = mc.font;
-            List<Component> lines = content.lines();
-            int w = 0;
+            Font font = Minecraft.getInstance().font;
+            typewriter.tick();
+            int rows = typewriter.getRowCount();
+            int lineHeight = font.lineHeight + 1;
+            int w;
+            if (typewriter.isTyping()) {
+                w = textWidth;
+            } else {
+                w = 0;
+            }
 
-            for (Component c : lines) {
+            for (Component c : content.lines()) {
                 w = Math.max(w, font.width(c));
             }
-            float maxScale = Math.min(getWidth() / (w + 4F), getHeight() / (Math.max(3, lines.size()) * 10 + 6f));
+            this.textWidth = w;
+            float maxScale = Math.min(getWidth() / (w + 4F), getHeight() / (Math.max(3, rows) * lineHeight + 6f));
             float scale = maxScale > 1 ? (int) maxScale : maxScale;
             int h = (int) (getHeight() / scale);
             int y = switch (content.align()) {
                 case 1 -> 2 - h / 2;
-                case 2 -> h / 2 - lines.size() * 10;
-                default -> 1 - lines.size() * 5;
+                case 2 -> h / 2 - rows * lineHeight;
+                default -> 1 - rows * lineHeight / 2;
             };
 
             DynamicTextureRenderer.drawAsInGUI(this, g -> {
@@ -75,11 +76,7 @@ public record DisplayTextVideoSource(DisplayTextContent content) implements IVid
 
                 g.pose().translate(8, 8, 0);
                 g.pose().scale(16 * scale / getWidth(), -16 * scale / getHeight(), 1);
-                for (int i = 0; i < lines.size(); i++) {
-                    FlapTextLine line = flapLines.get(i);
-                    line.tick(mc.level.random);
-                    line.draw(g, font, -font.width(lines.get(i)) / 2, y + i * 10, i);
-                }
+                typewriter.draw(g, font, y);
                 g.flush();
                 RenderSystem.enableCull();
             });

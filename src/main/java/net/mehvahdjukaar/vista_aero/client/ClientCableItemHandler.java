@@ -52,6 +52,7 @@ public class ClientCableItemHandler {
             } else {
                 pendingPos = pos;
                 pendingSide = side;
+                player.playSound(VistaAero.CABLE_CONNECT_SOUND.get(), 1f, 1f);
             }
             return;
         }

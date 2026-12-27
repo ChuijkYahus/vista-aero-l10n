@@ -1,12 +1,12 @@
 package net.mehvahdjukaar.vista_aero.common;
 
 import dev.ryanhcode.sable.Sable;
+import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.mehvahdjukaar.vista_aero.client.ClientCableItemHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -78,8 +78,7 @@ public class VideoCableItem extends Item {
         int[] plugs = first.pickPlugs(firstSide, be, side);
 
         first.link(plugs[0], be, plugs[1]);
-        level.playSound(null, firstPos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.5f, 1f);
-        level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.5f, 1f);
+        level.playSound(null, pos, VistaAero.CABLE_CONNECT_SOUND.get(), SoundSource.BLOCKS, 1f, 1f);
         stack.consume(1, player);
     }
 

@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.simibubi.create.api.behaviour.display.DisplayTarget;
 import com.simibubi.create.api.registry.CreateRegistries;
 import net.createmod.ponder.foundation.PonderIndex;
+import net.mehvahdjukaar.moonlight.api.misc.RegSupplier;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
@@ -20,6 +21,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -42,7 +44,7 @@ public class VistaAero {
         return ResourceLocation.fromNamespaceAndPath(MOD_ID, name);
     }
 
-    public static final Supplier<Block> VIDEO_CABLE_CONNECTOR = RegHelper.registerBlockWithItem(res("video_cable_connector"),
+    public static final RegSupplier<Block> VIDEO_CABLE_CONNECTOR = RegHelper.registerBlockWithItem(res("video_cable_connector"),
             () -> new VideoCableConnectorBlock(Block.Properties.of()
                     .sound(SoundType.COPPER)
                     .mapColor(MapColor.COLOR_BLACK)
@@ -54,10 +56,13 @@ public class VistaAero {
             RegHelper.registerBlockEntityType(res("video_cable_connector"),
                     VideoCableConnectorBlockEntity::new, VIDEO_CABLE_CONNECTOR);
 
-    public static final Supplier<Item> VIDEO_CABLE = RegHelper.registerItem(res("video_cable"),
+    public static final RegSupplier<Item> VIDEO_CABLE = RegHelper.registerItem(res("video_cable"),
             () -> new VideoCableItem(new Item.Properties()));
 
-    public static final Supplier<Block> BROADCAST_ANTENNA = RegHelper.registerBlockWithItem(res("broadcast_antenna"),
+    public static final RegSupplier<SoundEvent> CABLE_CONNECT_SOUND = RegHelper.registerSound(res("item.video_cable.connect"));
+    public static final RegSupplier<SoundEvent> CABLE_BREAK_SOUND = RegHelper.registerSound(res("item.video_cable.break"));
+
+    public static final RegSupplier<Block> BROADCAST_ANTENNA = RegHelper.registerBlockWithItem(res("broadcast_antenna"),
             () -> new BroadcastAntennaBlock(Block.Properties.of()
                     .sound(SoundType.COPPER)
                     .mapColor(MapColor.METAL)
@@ -75,7 +80,7 @@ public class VistaAero {
     public static final Supplier<Item> INCOMPLETE_OPTIC_MECHANISM = RegHelper.registerItem(res("incomplete_optic_mechanism"),
             () -> new Item(new Item.Properties().stacksTo(1)));
 
-    public static final Supplier<Block> CASSETTE_PLAYER = RegHelper.registerBlockWithItem(res("cassette_player"),
+    public static final RegSupplier<Block> CASSETTE_PLAYER = RegHelper.registerBlockWithItem(res("cassette_player"),
             () -> new CassettePlayerBlock(Block.Properties.of()
                     .sound(SoundType.WOOD)
                     .mapColor(MapColor.COLOR_BROWN)

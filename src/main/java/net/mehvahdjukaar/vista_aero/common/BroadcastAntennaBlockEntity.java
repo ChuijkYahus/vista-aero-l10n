@@ -9,6 +9,7 @@ import net.createmod.catnip.lang.LangBuilder;
 import net.mehvahdjukaar.moonlight.api.integration.SableCompat;
 import net.mehvahdjukaar.vista.common.cable.CableNetwork;
 import net.mehvahdjukaar.vista_aero.VistaAero;
+import net.mehvahdjukaar.vista_aero.configs.VistaAeroConfigs;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,16 +33,12 @@ import java.util.*;
 public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGoggleInformation {
 
     private static final float PARTICLE_SPEED = 0.08f;
-    private static final int BASE_RANGE = 128;
-    private static final int RANGE_PER_ROD = 64;
-    private static final int FADE_RANGE = RANGE_PER_ROD / 2;
     private static final int STRENGTH_STEPS = 16;
     private static final int MAX_RODS = 8;
-    //TODO:make configurable
 
     private static final Map<Level, Set<BroadcastAntennaBlockEntity>> LOADED = new WeakHashMap<>();
 
-    private int range = BASE_RANGE;
+    private int range = VistaAeroConfigs.ANTENNA_RANGE.get();
     private Map<BlockPos, Float> lastLinkStrength = Map.of();
     private int waveTimer = 0;
 
@@ -85,7 +82,8 @@ public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGog
         //int maxDist = Math.max(range, other.range);
         //double noiseStart = maxDist * 0.75f;
         double maxDist = Math.max(range, other.range);
-        double strength = (maxDist - Math.sqrt(distanceSqTo(other))) / FADE_RANGE;
+        double fadeRange = VistaAeroConfigs.getAntennaRangePerRod() / 2f;
+        double strength = (maxDist - Math.sqrt(distanceSqTo(other))) / fadeRange;
         //in steps or moving antennas would update the network constantly
         return Mth.clamp(Mth.floor(strength * STRENGTH_STEPS) / (float) STRENGTH_STEPS, 0, 1);
     }
@@ -162,7 +160,7 @@ public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGog
     }
 
     private int computeRange() {
-        return BASE_RANGE + RANGE_PER_ROD * countRods();
+        return VistaAeroConfigs.ANTENNA_RANGE.get() + VistaAeroConfigs.getAntennaRangePerRod() * countRods();
     }
 
     @Override

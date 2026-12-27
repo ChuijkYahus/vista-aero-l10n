@@ -24,6 +24,7 @@ public class AntennaWaveParticle extends TextureSheetParticle {
         this.hasPhysics = false;
         this.lifetime = Math.max(12, (int) (distance / speed));
         this.pickSprite(sprites);
+        this.move(this.xd, this.yd, this.zd);
     }
 
     private void updateLook(float grown) {

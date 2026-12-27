@@ -3,20 +3,14 @@ package net.mehvahdjukaar.vista_aero;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.api.behaviour.display.DisplayTarget;
 import com.simibubi.create.api.registry.CreateRegistries;
-import net.createmod.ponder.foundation.PonderIndex;
 import net.mehvahdjukaar.moonlight.api.misc.RegSupplier;
-import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
 import net.mehvahdjukaar.moonlight.api.platform.network.NetworkHelper;
 import net.mehvahdjukaar.vista.VistaMod;
-import net.mehvahdjukaar.vista.VistaModClient;
-import net.mehvahdjukaar.vista.api.ITvCassette;
 import net.mehvahdjukaar.vista.api.VideoContent;
-import net.mehvahdjukaar.vista.api.VistaClientApi;
-import net.mehvahdjukaar.vista_aero.client.*;
 import net.mehvahdjukaar.vista_aero.common.*;
-import net.minecraft.client.renderer.RenderType;
+import net.mehvahdjukaar.vista_aero.configs.VistaAeroConfigs;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -24,14 +18,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.function.Supplier;
@@ -117,36 +109,15 @@ public class VistaAero {
             ResourceLocation.fromNamespaceAndPath("vista", "vista"));
 
     public VistaAero() {
+        VistaAeroConfigs.init();
+
         RegHelper.addItemsToTabsRegistration(VistaAero::addItemsToTabs);
 
         NeoForge.EVENT_BUS.addListener(AntennaLinkHandler::onBlockActivated);
         NetworkHelper.addNetworkRegistration(e -> e.registerServerBound(ServerBoundLinkCablePacket.CODEC), 1);
 
         if (PlatHelper.getPhysicalSide().isClient()) {
-            NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> BroadcastAntennaRenderer.tick());
-            NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientCableItemHandler.tick());
-            VistaClientApi.registerLens(new ThermalLens());
-            VistaClientApi.registerLens(new NightVisionLens());
-            VistaClientApi.registerVideoSource(DisplayTextContent.class, DisplayTextVideoSource::new);
-
-
-            ClientHelper.addBlockEntityRenderersRegistration(e ->
-                    e.register(VIDEO_CABLE_CONNECTOR_TILE.get(), VideoCableRenderer::new));
-            ClientHelper.addBlockEntityRenderersRegistration(e ->
-                    e.register(VIDEO_SWITCH_TILE.get(), VideoCableRenderer::new));
-            ClientHelper.addBlockEntityRenderersRegistration(e ->
-                    e.register(BROADCAST_ANTENNA_TILE.get(), BroadcastAntennaRenderer::new));
-            ClientHelper.addParticleRegistration(e ->
-                    e.register(ANTENNA_WAVE.get(), AntennaWaveParticle.Factory::new));
-            ClientHelper.addModelLayerRegistration(e ->
-                    e.register(VistaModClient.VIEWFINDER_MODEL, VideoCameraModel::createMesh));
-            ClientHelper.addClientSetup(() -> {
-                PonderIndex.addPlugin(new VistaAeroPonderPlugin());
-                ClientHelper.registerRenderType(BROADCAST_ANTENNA.get(), RenderType.cutout());
-                ClientHelper.registerRenderType(CASSETTE_PLAYER.get(), RenderType.cutout());
-                ClientHelper.registerRenderType(VIDEO_SWITCH.get(), RenderType.cutout());
-            });
-            ClientHelper.addBlockColorsRegistration(VistaAero::registerBlockColors);
+            VistaAeroClient.init();
         }
     }
 
@@ -156,15 +127,5 @@ public class VistaAero {
         event.addBefore(VISTA_TAB, i -> i.is(VistaMod.CRYSTALLINE.get()) || i.is(VistaMod.SOJOURN_MUSIC_DISC.get()),
                 BROADCAST_ANTENNA.get(), VIDEO_CABLE_CONNECTOR.get(), VIDEO_CABLE.get(),
                 VIDEO_SWITCH.get(), OPTIC_MECHANISM.get());
-    }
-
-    private static void registerBlockColors(ClientHelper.BlockColorEvent event) {
-        event.register((state, level, pos, i) -> {
-            if (level != null && pos != null && level.getBlockEntity(pos) instanceof CassettePlayerBlockEntity tile) {
-                ItemStack stack = tile.getDisplayedItem();
-                if (stack.getItem() instanceof ITvCassette tc) return tc.getLabelColor(stack);
-            }
-            return -1;
-        }, CASSETTE_PLAYER.get());
     }
 }

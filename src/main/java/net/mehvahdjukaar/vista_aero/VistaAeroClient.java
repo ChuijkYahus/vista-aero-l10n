@@ -1,0 +1,68 @@
+package net.mehvahdjukaar.vista_aero;
+
+import net.createmod.ponder.foundation.PonderIndex;
+import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
+import net.mehvahdjukaar.vista.VistaModClient;
+import net.mehvahdjukaar.vista.api.ITvCassette;
+import net.mehvahdjukaar.vista.api.VistaClientApi;
+import net.mehvahdjukaar.vista_aero.client.*;
+import net.mehvahdjukaar.vista_aero.common.CassettePlayerBlockEntity;
+import net.mehvahdjukaar.vista_aero.common.DisplayTextContent;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+public class VistaAeroClient {
+
+    public static void init() {
+        NeoForge.EVENT_BUS.addListener(VistaAeroClient::onClientTick);
+
+        VistaClientApi.registerLens(new ThermalLens());
+        VistaClientApi.registerLens(new NightVisionLens());
+        VistaClientApi.registerVideoSource(DisplayTextContent.class, DisplayTextVideoSource::new);
+
+        ClientHelper.addBlockEntityRenderersRegistration(VistaAeroClient::registerBlockEntityRenderers);
+        ClientHelper.addParticleRegistration(VistaAeroClient::registerParticles);
+        ClientHelper.addModelLayerRegistration(VistaAeroClient::registerModelLayers);
+        ClientHelper.addBlockColorsRegistration(VistaAeroClient::registerBlockColors);
+        ClientHelper.addClientSetup(VistaAeroClient::onClientSetup);
+    }
+
+    private static void onClientSetup() {
+        PonderIndex.addPlugin(new VistaAeroPonderPlugin());
+        ClientHelper.registerRenderType(VistaAero.BROADCAST_ANTENNA.get(), RenderType.cutout());
+        ClientHelper.registerRenderType(VistaAero.CASSETTE_PLAYER.get(), RenderType.cutout());
+        ClientHelper.registerRenderType(VistaAero.VIDEO_SWITCH.get(), RenderType.cutout());
+    }
+
+    private static void onClientTick(ClientTickEvent.Post event) {
+        BroadcastAntennaRenderer.tick();
+        ClientCableItemHandler.tick();
+    }
+
+    private static void registerBlockEntityRenderers(ClientHelper.BlockEntityRendererEvent event) {
+        event.register(VistaAero.VIDEO_CABLE_CONNECTOR_TILE.get(), VideoCableRenderer::new);
+        event.register(VistaAero.VIDEO_SWITCH_TILE.get(), VideoCableRenderer::new);
+        event.register(VistaAero.BROADCAST_ANTENNA_TILE.get(), BroadcastAntennaRenderer::new);
+    }
+
+    private static void registerParticles(ClientHelper.ParticleEvent event) {
+        event.register(VistaAero.ANTENNA_WAVE.get(), AntennaWaveParticle.Factory::new);
+    }
+
+    private static void registerModelLayers(ClientHelper.ModelLayerEvent event) {
+        event.register(VistaModClient.VIEWFINDER_MODEL, VideoCameraModel::createMesh);
+    }
+
+    private static void registerBlockColors(ClientHelper.BlockColorEvent event) {
+        event.register((state, level, pos, i) -> {
+            if (level != null && pos != null && level.getBlockEntity(pos) instanceof CassettePlayerBlockEntity tile) {
+                ItemStack stack = tile.getDisplayedItem();
+                if (stack.getItem() instanceof ITvCassette tc) return tc.getLabelColor(stack);
+            }
+            return -1;
+        }, VistaAero.CASSETTE_PLAYER.get());
+    }
+
+}

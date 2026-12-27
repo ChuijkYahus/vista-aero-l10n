@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.mehvahdjukaar.moonlight.api.util.Utils;
 import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
 import net.mehvahdjukaar.vista.common.cable.ICableNode;
+import net.mehvahdjukaar.vista.common.cable.ICableSupport;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumMap;
 import java.util.List;
 
-public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlock, ICableNode {
+public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlock, ICableNode, ICableSupport {
 
     public static final MapCodec<BroadcastAntennaBlock> CODEC = simpleCodec(BroadcastAntennaBlock::new);
     private static final EnumMap<Direction, VoxelShape> SHAPES = MthUtils.getAllRotatedVoxelShapes(Shapes.or(
@@ -74,6 +75,22 @@ public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlo
             out.add(pos.relative(dir));
         }
         out.addAll(BroadcastAntennaBlockEntity.getAntennasInRange(level, pos));
+    }
+
+    @Override
+    public float getConnectionStrength(Level level, BlockPos pos, BlockState state, BlockPos to) {
+        if (level.getBlockEntity(pos) instanceof BroadcastAntennaBlockEntity a &&
+                level.getBlockEntity(to) instanceof BroadcastAntennaBlockEntity b) {
+            return a.getStrengthTo(b);
+        }
+
+        return 1;
+    }
+
+
+    @Override
+    public boolean canSupportCable(BlockState state, Direction side) {
+        return side != state.getValue(FACING);
     }
 
     @Override

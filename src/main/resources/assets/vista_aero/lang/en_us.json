@@ -23,5 +23,7 @@
   "message.vista_aero.video_cable.full": "Both plugs are taken",
   "message.vista_aero.video_cable.already_linked": "Already connected",
   "message.vista_aero.video_cable.too_far": "Too far",
-  "message.vista_aero.video_cable.bent": "The cable can't bend that much"
+  "message.vista_aero.video_cable.bent": "The cable can't bend that much",
+  "tag.item.vista_aero.rubber": "Rubber",
+  "tag.entity_type.vista_aero.cold_entities": "Cold Entities"
 }

@@ -9,8 +9,10 @@ import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
 
 public class CompatObjects {
-    public static final OptRegSupplier<Block> TFMG_CREATIVE_GENERATOR = builtin("tfmg:creative_generator", Registries.BLOCK);
-    public static final OptRegSupplier<Block> CREATIVE_ENERGY = builtin("createaddition:creative_energy", Registries.BLOCK);
+    public static final OptRegSupplier<Block> TFMG_GENERATOR = builtin("tfmg:generator", Registries.BLOCK);
+    public static final OptRegSupplier<Block> ALTERNATOR = builtin("createaddition:alternator", Registries.BLOCK);
+    public static final OptRegSupplier<Block> POWER_GRID_BATTERY = builtin("powergrid:battery", Registries.BLOCK);
+    public static final OptRegSupplier<Block> CREATIVE_BATTERY = builtin("electroenergetics:creative_battery", Registries.BLOCK);
 
     private static <T> OptRegSupplier<@Nullable T> builtin(String name, ResourceKey<Registry<T>> registry) {
         return OptRegSupplier.of(ResourceLocation.tryParse(name), registry);

@@ -12,7 +12,7 @@ mod {
 dependencies {
     compileOnly(rootProject.project(":common").sourceSets["main"].output)
     modImplementation("net.mehvahdjukaar:moonlight-neoforge:${moonlight_version}")
-    modCompileOnly("maven.modrinth:sable:fg9dTRz9") // 2.0.6
+    modCompileOnly("maven.modrinth:sable:vmXpTRHT") // 2.0.7
     modCompileOnly("dev.simulated_team.simulated:simulated-neoforge-1.21.1:1.3.2") { isTransitive = false }
     modCompileOnly("maven.modrinth:create:UjX6dr61") // 6.0.10
     compileOnly("net.createmod.ponder:ponder-neoforge:1.0.87+mc1.21.1") { isTransitive = false }
@@ -29,6 +29,7 @@ upload {
             required("vista")
             required("create")
             required("create-aeronautics")
+            required("veil-bonk")
         }
     }
     //or it would publish on vistas page

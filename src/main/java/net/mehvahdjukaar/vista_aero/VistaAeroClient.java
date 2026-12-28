@@ -20,6 +20,8 @@ public class VistaAeroClient {
 
         VistaClientApi.registerLens(new ThermalLens());
         VistaClientApi.registerLens(new NightVisionLens());
+        VistaClientApi.registerLens(new RangefinderLens(0xffffffff));
+        VistaClientApi.registerLens(new GogglesLens(0xffffb855));
         VistaClientApi.registerVideoSource(DisplayTextContent.class, DisplayTextVideoSource::new);
 
         ClientHelper.addBlockEntityRenderersRegistration(VistaAeroClient::registerBlockEntityRenderers);

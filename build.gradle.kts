@@ -32,9 +32,15 @@ upload {
             required("veil-bonk")
         }
     }
-    //or it would publish on vistas page
     modrinth {
-        projectId.set(null as String?)
+        projectId.set("vista-aero")
+        dependencies {
+            required("moonlight")
+            required("vista_tv")
+            required("create")
+            required("create-aeronautics")
+            required("veil-bonk")
+        }
     }
     forEach {
         changelog = file("changelog.md").readText()

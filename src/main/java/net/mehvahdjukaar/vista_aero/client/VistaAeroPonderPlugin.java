@@ -23,6 +23,8 @@ public class VistaAeroPonderPlugin implements PonderPlugin {
         helper.forComponents(VistaMod.TV.getId(), VistaAero.CASSETTE_PLAYER.getId(), VistaAero.BROADCAST_ANTENNA.getId(),
                         VistaAero.VIDEO_CABLE_CONNECTOR.getId(), VistaAero.VIDEO_CABLE.getId())
                 .addStoryBoard("television", TelevisionScenes::tempGeneric);
+        helper.forComponents(VistaMod.VIEWFINDER.getId())
+                .addStoryBoard("video_camera", TelevisionScenes::videoCamera);
     }
 
     @Override

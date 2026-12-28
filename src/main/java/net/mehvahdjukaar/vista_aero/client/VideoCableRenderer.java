@@ -99,6 +99,8 @@ public class VideoCableRenderer implements BlockEntityRenderer<CablePlugBlockEnt
             renderPose.transformNormalInverse(otherUp);
             renderPose.transformPositionInverse(otherCenter);
         }
+        normalB.normalize();
+        otherUp.normalize();
 
         final int color = -1;
 

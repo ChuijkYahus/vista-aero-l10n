@@ -103,76 +103,53 @@ public class ClientCableItemHandler {
                 final BlockPos hitBlock =  hitResult.getBlockPos();
                 final Vec3 firstPoint = s.getPreviewPoint(pendingSide);
 
-                final double maxRopeRange = VideoCableItem.MAX_LENGTH;
-
-                boolean inRange = Sable.HELPER.distanceSquaredWithSubLevels(level, firstPoint, hitResult.getLocation()) < maxRopeRange * maxRopeRange;
-
-                boolean valid = !hitBlock.equals(firstBlock) && inRange;
-
                 Vec3 target = hitResult.getLocation();
-                if (valid && level.getBlockEntity(hitBlock) instanceof CablePlugBlockEntity other) {
+                double dist = VideoCableItem.getCableLength(level, firstPoint, target);
+                boolean inRange = dist < VideoCableItem.MAX_LENGTH;
+                boolean valid = false;
+
+                if (inRange && !hitBlock.equals(firstBlock) && level.getBlockEntity(hitBlock) instanceof CablePlugBlockEntity other) {
                     Direction side = other.getPlugSideAt(target);
                     valid = VideoCableItem.getLinkError(level, firstBlock, pendingSide, hitBlock, side) == null;
-                    if (valid) {
-                        target = other.getPreviewPoint(side);
-                    }
-                } else {
-                    valid = false;
+                    if (valid) target = other.getPreviewPoint(side);
                 }
 
-                final Color color;
-                if (valid) {
-                    color = new Color(SUCCESS_LIME);
-                } else {
-                    color = new Color(inRange ? PERCHANCE_ORANGE : NUH_UH_RED);
-                }
-
-                Outliner.getInstance().chaseAABB("FirstCableAttachmentPoint", new AABB(firstPoint, firstPoint))
-                        .colored(color)
-                        .lineWidth(1 / 3f)
-                        .disableLineNormals();
+                int rgb = inRange ? PERCHANCE_ORANGE : NUH_UH_RED;
+                final Color color = new Color(valid ? SUCCESS_LIME : rgb);
+                showPoint("FirstCableAttachmentPoint", firstPoint, color, 1 / 3f);
 
                 final Vec3 globalFirstPoint = Sable.HELPER.projectOutOfSubLevel(level, firstPoint);
                 Vec3 globalTarget = Sable.HELPER.projectOutOfSubLevel(level, target);
 
                 if (valid) {
-                    Outliner.getInstance().chaseAABB("SecondCableAttachmentPoint", new AABB(target, target))
-                            .colored(color)
-                            .lineWidth(1 / 3f)
-                            .disableLineNormals();
+                    showPoint("SecondCableAttachmentPoint", target, color, 1 / 3f);
 
                     final double points = Math.floor(globalFirstPoint.distanceTo(globalTarget));
-
                     final Vec3 backwardsDiff = globalFirstPoint.subtract(globalTarget).normalize();
                     for (int i = 0; i < points; i++) {
-                        final Vec3 point = globalTarget.add(backwardsDiff.scale(i));
-
-                        Outliner.getInstance().chaseAABB("CablePoint" + i, new AABB(point, point))
-                                .colored(color)
-                                .lineWidth(1 / 8f)
-                                .disableLineNormals();
+                        showPoint("CablePoint" + i, globalTarget.add(backwardsDiff.scale(i)), color, 1 / 8f);
                     }
                 } else if (!inRange) {
-                    globalTarget = globalTarget.subtract(globalFirstPoint).normalize().scale(maxRopeRange - 0.5).add(globalFirstPoint);
-                    Outliner.getInstance().chaseAABB("SecondCableAttachmentPoint", new AABB(globalTarget, globalTarget))
-                            .colored(color)
-                            .lineWidth(1 / 3f)
-                            .disableLineNormals();
+                    globalTarget = globalFirstPoint.lerp(globalTarget, (VideoCableItem.MAX_LENGTH - 0.5) / dist);
+                    showPoint("SecondCableAttachmentPoint", globalTarget, color, 1 / 3f);
                 }
 
                 final DustParticleOptions data = new DustParticleOptions(color.asVectorF(), 1);
-                final double totalFlyingTicks = 10;
-                final int segments = (((int) totalFlyingTicks) / 3) + 1;
-
-                for (int i = 0; i < segments; i++) {
+                for (int i = 0; i < 4; i++) {
                     final Vec3 vec = globalFirstPoint.lerp(globalTarget, level.random.nextFloat());
-
                     level.addParticle(data, vec.x, vec.y, vec.z, 0, 0, 0);
                 }
             }
             return;
         }
         pendingPos = null;
+    }
+
+    private static void showPoint(String key, Vec3 pos, Color color, float width) {
+        Outliner.getInstance().chaseAABB(key, new AABB(pos, pos))
+                .colored(color)
+                .lineWidth(width)
+                .disableLineNormals();
     }
 
 }

@@ -15,6 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class VideoCableItem extends Item {
@@ -87,14 +88,13 @@ public class VideoCableItem extends Item {
         return InteractionResult.FAIL;
     }
 
-    public static boolean testExceedsRange(final Level level, final BlockPos childPos, final BlockPos parentPos) {
-        return Sable.HELPER.distanceSquaredWithSubLevels(
-                level,
-                childPos.getX() + 0.5,
-                childPos.getY() + 0.5,
-                childPos.getZ() + 0.5,
-                parentPos.getX() + 0.5,
-                parentPos.getY() + 0.5,
-                parentPos.getZ() + 0.5) > MAX_LENGTH * MAX_LENGTH;
+    public static boolean testExceedsRange(Level level, BlockPos childPos, BlockPos parentPos) {
+        return getCableLength(level, childPos.getCenter(), parentPos.getCenter()) > MAX_LENGTH;
+    }
+
+    public static double getCableLength(Level level, Vec3 from, Vec3 to) {
+        boolean sameSub = Sable.HELPER.getContaining(level, from) == Sable.HELPER.getContaining(level, to);
+        if (sameSub) return from.distanceTo(to);
+        return Math.sqrt(Sable.HELPER.distanceSquaredWithSubLevels(level, from, to));
     }
 }

@@ -1,6 +1,7 @@
 package net.mehvahdjukaar.vista_aero.common;
 
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.mehvahdjukaar.vista.common.cable.CableNetwork;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
@@ -93,9 +94,11 @@ public abstract class CablePlugBlockEntity extends BlockEntity {
     }
 
     public boolean canBendTo(int plug, CablePlugBlockEntity other, int otherPlug) {
-        Vec3 start = this.getWorldPlugPoint(plug);
+        // sublevels can be scaled bend radius is in blocks of smaller one
+        double scale = Math.min(this.getSubLevelScale(), other.getSubLevelScale());
+        Vec3 start = this.getWorldPlugPoint(plug).scale(1 / scale);
         Vec3 startDir = this.getWorldPlugDirection(plug);
-        Vec3 end = other.getWorldPlugPoint(otherPlug);
+        Vec3 end = other.getWorldPlugPoint(otherPlug).scale(1 / scale);
         Vec3 endDir = other.getWorldPlugDirection(otherPlug);
 
         //plug pointing away from the other one. bit of slack so side by side ones still connect
@@ -143,7 +146,13 @@ public abstract class CablePlugBlockEntity extends BlockEntity {
 
     private Vec3 getWorldPlugDirection(int plug) {
         Vec3 tip = this.getAttachmentPoint(plug).add(this.getPlugDir(plug));
-        return Sable.HELPER.projectOutOfSubLevel(level, tip).subtract(this.getWorldPlugPoint(plug));
+        return Sable.HELPER.projectOutOfSubLevel(level, tip).subtract(this.getWorldPlugPoint(plug)).normalize();
+    }
+
+    //PYM...
+    private double getSubLevelScale() {
+        SubLevel s = Sable.HELPER.getContaining(level, worldPosition);
+        return s == null ? 1 : s.logicalPose().scale().x();
     }
 
     public static Vec3[] getBezier(Vec3 start, Vec3 startDir, Vec3 end, Vec3 endDir) {

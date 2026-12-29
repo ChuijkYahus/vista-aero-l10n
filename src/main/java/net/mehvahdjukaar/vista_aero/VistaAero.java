@@ -71,6 +71,8 @@ public class VistaAero {
             () -> new Item(new Item.Properties()));
     public static final Supplier<Item> INCOMPLETE_OPTIC_MECHANISM = RegHelper.registerItem(res("incomplete_optic_mechanism"),
             () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final Supplier<Item> RESONATOR = RegHelper.registerItem(res("resonator"),
+            () -> new Item(new Item.Properties()));
 
     public static final RegSupplier<Block> CASSETTE_PLAYER = RegHelper.registerBlockWithItem(res("cassette_player"),
             () -> new CassettePlayerBlock(Block.Properties.of()
@@ -126,6 +128,6 @@ public class VistaAero {
         //crystalline can be disabled
         event.addBefore(VISTA_TAB, i -> i.is(VistaMod.CRYSTALLINE.get()) || i.is(VistaMod.SOJOURN_MUSIC_DISC.get()),
                 BROADCAST_ANTENNA.get(), VIDEO_CABLE_CONNECTOR.get(), VIDEO_CABLE.get(),
-                VIDEO_SWITCH.get(), OPTIC_MECHANISM.get());
+                VIDEO_SWITCH.get(), OPTIC_MECHANISM.get(), RESONATOR.get());
     }
 }

@@ -2,12 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     " T ",
-    "PEP",
+    "PRP",
     " C "
   ],
   "key": {
-    "E": {
-      "item": "minecraft:echo_shard"
+    "R": {
+      "item": "vista_aero:resonator"
     },
     "T": {
       "item": "create:transmitter"

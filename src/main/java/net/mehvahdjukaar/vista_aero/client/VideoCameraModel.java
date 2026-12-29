@@ -19,7 +19,7 @@ public class VideoCameraModel {
                 PartPose.ZERO);
 
         PartDefinition pivot = legs.addOrReplaceChild("head_pivot", CubeListBuilder.create(),
-                PartPose.offsetAndRotation(0.0F, -1.0F, 0.0F, -0.1745F, 0.0F, 0.0F));
+                PartPose.offset(0.0F, -1.0F, 0.0F));
 
         PartDefinition head = pivot.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.offset(0, 1, 0));
 

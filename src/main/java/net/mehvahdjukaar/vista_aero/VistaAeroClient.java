@@ -2,6 +2,7 @@ package net.mehvahdjukaar.vista_aero;
 
 import net.createmod.ponder.foundation.PonderIndex;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
+import net.mehvahdjukaar.vista.VistaMod;
 import net.mehvahdjukaar.vista.VistaModClient;
 import net.mehvahdjukaar.vista.api.ITvCassette;
 import net.mehvahdjukaar.vista.api.VistaClientApi;
@@ -27,6 +28,7 @@ public class VistaAeroClient {
         ClientHelper.addBlockEntityRenderersRegistration(VistaAeroClient::registerBlockEntityRenderers);
         ClientHelper.addParticleRegistration(VistaAeroClient::registerParticles);
         ClientHelper.addModelLayerRegistration(VistaAeroClient::registerModelLayers);
+        ClientHelper.addItemRenderersRegistration(VistaAeroClient::registerItemRenderers);
         ClientHelper.addBlockColorsRegistration(VistaAeroClient::registerBlockColors);
         ClientHelper.addClientSetup(VistaAeroClient::onClientSetup);
     }
@@ -55,6 +57,10 @@ public class VistaAeroClient {
 
     private static void registerModelLayers(ClientHelper.ModelLayerEvent event) {
         event.register(VistaModClient.VIEWFINDER_MODEL, VideoCameraModel::createMesh);
+    }
+
+    private static void registerItemRenderers(ClientHelper.ItemRendererEvent event) {
+        event.register(VistaMod.VIEWFINDER.get(), new VideoCameraItemRenderer());
     }
 
     private static void registerBlockColors(ClientHelper.BlockColorEvent event) {

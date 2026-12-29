@@ -7,50 +7,35 @@ import net.createmod.catnip.math.AngleHelper;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-public class AntennaFrequencySlot extends ValueBoxTransform.Dual {
+public class AntennaFrequencySlot extends ValueBoxTransform.Sided {
 
-    public AntennaFrequencySlot(boolean first) {
-        super(first);
+    @Override
+    protected Vec3 getSouthLocation() {
+        return VecHelper.voxelSpace(8, 8, 15.5);
     }
 
     @Override
-    public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-        Direction facing = state.getValue(BroadcastAntennaBlock.FACING);
-        Vec3 location = VecHelper.voxelSpace(8f, 2.51f, 3f);
+    public Vec3 getLocalOffset(final LevelAccessor level, final BlockPos pos, final BlockState state) {
+        return super.getLocalOffset(level, pos, state)
+                .add(Vec3.atLowerCornerOf(state.getValue(BroadcastAntennaBlock.FACING).getNormal()).scale(-6 / 16f));
+    }
 
-        if (facing.getAxis()
-                .isHorizontal()) {
-            location = VecHelper.voxelSpace(8f, 3f, 2.51f);
-            if (isFirst())
-                location = location.add(0, 10 / 16f, 0);
-            return rotateHorizontally(state, location);
+    @Override
+    public void rotate(final LevelAccessor level, final BlockPos pos, final BlockState state, final PoseStack ms) {
+        if (!this.getSide().getAxis().isHorizontal()) {
+            TransformStack.of(ms)
+                    .rotateYDegrees(AngleHelper.horizontalAngle(state.getValue(BroadcastAntennaBlock.FACING)) + 180);
         }
-
-        if (isFirst())
-            location = location.add(0, 0, 10 / 16f);
-        location = VecHelper.rotateCentered(location, facing == Direction.DOWN ? 180 : 0, Axis.X);
-        return location;
+        super.rotate(level, pos, state, ms);
     }
 
     @Override
-    public void rotate(LevelAccessor level, BlockPos pos, BlockState state, PoseStack ms) {
-        Direction facing = state.getValue(BroadcastAntennaBlock.FACING);
-        float yRot = facing.getAxis()
-                .isVertical() ? 0 : AngleHelper.horizontalAngle(facing) + 180;
-        float xRot = facing == Direction.UP ? 90 : facing == Direction.DOWN ? 270 : 0;
-        TransformStack.of(ms)
-                .rotateYDegrees(yRot)
-                .rotateXDegrees(xRot);
-    }
-
-    @Override
-    public float getScale() {
-        return .4975f;
+    protected boolean isSideActive(final BlockState state, final Direction direction) {
+        return direction.getAxis() != state.getValue(BroadcastAntennaBlock.FACING).getAxis();
     }
 
 }

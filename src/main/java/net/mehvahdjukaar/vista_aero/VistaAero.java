@@ -8,7 +8,6 @@ import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
 import net.mehvahdjukaar.vista.VistaMod;
 import net.mehvahdjukaar.vista.api.VideoContent;
-import net.mehvahdjukaar.vista_aero.common.antenna.AntennaLinkHandler;
 import net.mehvahdjukaar.vista_aero.common.antenna.BroadcastAntennaBlock;
 import net.mehvahdjukaar.vista_aero.common.antenna.BroadcastAntennaBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.cable.*;
@@ -124,7 +123,6 @@ public class VistaAero {
 
         RegHelper.addItemsToTabsRegistration(VistaAero::addItemsToTabs);
 
-        NeoForge.EVENT_BUS.addListener(AntennaLinkHandler::onBlockActivated);
         NeoForge.EVENT_BUS.addListener(ProjectorValueSettingsInputHandler::onBlockActivated);
 
         if (PlatHelper.getPhysicalSide().isClient()) {

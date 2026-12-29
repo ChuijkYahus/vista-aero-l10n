@@ -1,10 +1,11 @@
 package net.mehvahdjukaar.vista_aero.common.antenna;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.simibubi.create.foundation.utility.CreateLang;
 import dev.ryanhcode.sable.Sable;
-import net.createmod.catnip.data.Couple;
 import net.createmod.catnip.lang.LangBuilder;
 import net.mehvahdjukaar.moonlight.api.integration.SableCompat;
 import net.mehvahdjukaar.vista.common.cable.CableNetwork;
@@ -14,23 +15,16 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RodBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 
-public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGoggleInformation {
+public class BroadcastAntennaBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
 
     private static final float PARTICLE_SPEED = 0.08f;
     private static final int STRENGTH_STEPS = 16;
@@ -42,14 +36,18 @@ public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGog
     private Map<BlockPos, Float> lastLinkStrength = Map.of();
     private int waveTimer = 0;
 
-    //same as create
-    private Frequency frequencyFirst = Frequency.EMPTY;
-    private Frequency frequencyLast = Frequency.EMPTY;
-    public final ValueBoxTransform firstSlot = new AntennaFrequencySlot(true);
-    public final ValueBoxTransform secondSlot = new AntennaFrequencySlot(false);
+    //set by super constructor dont initialize
+    private ScrollValueBehaviour frequency;
 
     public BroadcastAntennaBlockEntity(BlockPos pos, BlockState state) {
         super(VistaAero.BROADCAST_ANTENNA_TILE.get(), pos, state);
+    }
+
+    @Override
+    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+        behaviours.add(frequency = new ScrollValueBehaviour(Component.translatable("vista_aero.gui.antenna.frequency"), this, new AntennaFrequencySlot())
+                .between(0, 256)
+                .withCallback(i -> markLinkedChanged()));
     }
 
     public static List<BlockPos> getAntennasInRange(Level level, BlockPos pos) {
@@ -63,7 +61,7 @@ public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGog
     private List<BlockPos> getLinkedAntennas() {
         List<BlockPos> found = new ArrayList<>();
         for (BroadcastAntennaBlockEntity other : LOADED.getOrDefault(level, Set.of())) {
-            if (!other.getNetworkKey().equals(getNetworkKey())) continue;
+            if (other.getFrequency() != getFrequency())continue;
 
             double distSq = distanceSqTo(other);
             double maxDist = Math.max(range, other.range);
@@ -88,62 +86,8 @@ public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGog
         return Mth.clamp(Mth.floor(strength * STRENGTH_STEPS) / (float) STRENGTH_STEPS, 0, 1);
     }
 
-    public Couple<Frequency> getNetworkKey() {
-        return Couple.create(frequencyFirst, frequencyLast);
-    }
-
-    public void setFrequency(boolean first, ItemStack stack) {
-        stack = stack.copy();
-        stack.setCount(1);
-        ItemStack toCompare = first ? frequencyFirst.getStack() : frequencyLast.getStack();
-        boolean changed = !ItemStack.isSameItemSameComponents(stack, toCompare);
-
-        if (changed)
-            markLinkedChanged();
-
-        if (first)
-            frequencyFirst = Frequency.of(stack);
-        else
-            frequencyLast = Frequency.of(stack);
-
-        if (!changed)
-            return;
-
-        setChanged();
-        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        markLinkedChanged();
-    }
-
-    public boolean testHit(Boolean first, Vec3 hit) {
-        BlockState state = getBlockState();
-        Vec3 localHit = hit.subtract(Vec3.atLowerCornerOf(worldPosition));
-        return (first ? firstSlot : secondSlot).testHit(level, worldPosition, state, localHit);
-    }
-
-    @Override
-    protected void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
-        super.saveAdditional(nbt, registries);
-        nbt.put("FrequencyFirst", frequencyFirst.getStack()
-                .saveOptional(registries));
-        nbt.put("FrequencyLast", frequencyLast.getStack()
-                .saveOptional(registries));
-    }
-
-    @Override
-    protected void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
-        super.loadAdditional(nbt, registries);
-        frequencyFirst = Frequency.of(ItemStack.parseOptional(registries, nbt.getCompound("FrequencyFirst")));
-        frequencyLast = Frequency.of(ItemStack.parseOptional(registries, nbt.getCompound("FrequencyLast")));
-    }
-
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
+    public int getFrequency() {
+        return frequency.getValue();
     }
 
     private int countRods() {
@@ -213,8 +157,8 @@ public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGog
 
     //also runs on chunk unload
     @Override
-    public void setRemoved() {
-        super.setRemoved();
+    public void invalidate() {
+        super.invalidate();
         if (level == null || level.isClientSide) return;
         Set<BroadcastAntennaBlockEntity> l = LOADED.get(level);
         if (l != null) {
@@ -239,14 +183,16 @@ public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGog
                 height, PARTICLE_SPEED, facing.get3DDataValue());
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, BroadcastAntennaBlockEntity tile) {
+    @Override
+    public void tick() {
+        super.tick();
         if (level.isClientSide) {
             //game time is frozen in ponder
-            if (tile.waveTimer++ % 12 == 0) tile.spawnWaves();
+            if (waveTimer++ % 12 == 0) spawnWaves();
         } else if (level.getGameTime() % 10 == 0) {
-            tile.updateRange();
-            if (SableCompat.isOnSubLevel(level, pos)) {
-                tile.updateMovingLinks();
+            updateRange();
+            if (SableCompat.isOnSubLevel(level, worldPosition)) {
+                updateMovingLinks();
             }
         }
     }

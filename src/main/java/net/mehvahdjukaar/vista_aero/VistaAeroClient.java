@@ -15,7 +15,6 @@ import net.mehvahdjukaar.vista_aero.client.lens.ThermalLens;
 import net.mehvahdjukaar.vista_aero.client.ponder.VistaAeroPonderPlugin;
 import net.mehvahdjukaar.vista_aero.client.projector.ProjectorScrollValueRenderer;
 import net.mehvahdjukaar.vista_aero.client.projector.ProjectorValueSettingsClient;
-import net.mehvahdjukaar.vista_aero.client.renderer.BroadcastAntennaRenderer;
 import net.mehvahdjukaar.vista_aero.client.renderer.VideoCableRenderer;
 import net.mehvahdjukaar.vista_aero.client.renderer.VideoCameraItemRenderer;
 import net.mehvahdjukaar.vista_aero.client.renderer.VideoCameraModel;
@@ -55,7 +54,6 @@ public class VistaAeroClient {
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
-        BroadcastAntennaRenderer.tick();
         ClientCableItemHandler.tick();
         ProjectorScrollValueRenderer.tick();
         ProjectorValueSettingsClient.tick();
@@ -64,7 +62,6 @@ public class VistaAeroClient {
     private static void registerBlockEntityRenderers(ClientHelper.BlockEntityRendererEvent event) {
         event.register(VistaAero.VIDEO_CABLE_CONNECTOR_TILE.get(), VideoCableRenderer::new);
         event.register(VistaAero.VIDEO_SWITCH_TILE.get(), VideoCableRenderer::new);
-        event.register(VistaAero.BROADCAST_ANTENNA_TILE.get(), BroadcastAntennaRenderer::new);
     }
 
     private static void registerParticles(ClientHelper.ParticleEvent event) {

@@ -1,11 +1,10 @@
 package net.mehvahdjukaar.vista_aero.common.antenna;
 
 import com.mojang.serialization.MapCodec;
-import net.mehvahdjukaar.moonlight.api.util.Utils;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntityTicker;
 import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
 import net.mehvahdjukaar.vista.common.cable.ICableNode;
 import net.mehvahdjukaar.vista.common.cable.ICableSupport;
-import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -100,6 +99,6 @@ public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlo
 
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return Utils.getTicker(type, VistaAero.BROADCAST_ANTENNA_TILE.get(), BroadcastAntennaBlockEntity::tick);
+        return new SmartBlockEntityTicker<>();
     }
 }

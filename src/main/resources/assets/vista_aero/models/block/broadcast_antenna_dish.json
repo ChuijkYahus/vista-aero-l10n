@@ -8,76 +8,80 @@
     "top": "vista_aero:block/broadcast_antenna/dish_top",
     "sculk": "block/sculk",
     "rod": "block/lightning_rod",
-    "base": "vista_aero:block/broadcast_antenna/base"
+    "base": "vista_aero:block/broadcast_antenna/base_side",
+    "base_top": "simulated:block/torsion_spring_inside",
+    "bottom": "create:block/andesite_casing"
   },
   "elements": [
     {
       "from": [
-        1,
         0,
-        1
+        0,
+        0
       ],
       "to": [
-        15,
-        3,
-        15
+        16,
+        4,
+        16
       ],
       "faces": {
         "north": {
           "uv": [
-            7,
-            10,
-            14,
-            11.5
+            0,
+            12,
+            16,
+            16
           ],
-          "texture": "#base"
+          "texture": "#base",
+          "cullface": "north"
         },
         "east": {
           "uv": [
-            7,
-            8.5,
-            14,
-            10
+            0,
+            12,
+            16,
+            16
           ],
-          "texture": "#base"
+          "texture": "#base",
+          "cullface": "east"
         },
         "south": {
           "uv": [
-            14,
-            10,
-            7,
-            11.5
+            0,
+            12,
+            16,
+            16
           ],
-          "texture": "#base"
+          "texture": "#base",
+          "cullface": "south"
         },
         "west": {
           "uv": [
-            7,
-            8.5,
-            14,
-            10
+            0,
+            12,
+            16,
+            16
           ],
-          "texture": "#base"
+          "texture": "#base",
+          "cullface": "west"
         },
         "up": {
           "uv": [
-            7,
-            7,
             0,
-            0
+            0,
+            16,
+            16
           ],
-          "rotation": 90,
-          "texture": "#base"
+          "texture": "#base_top"
         },
         "down": {
           "uv": [
-            7,
-            7,
             0,
-            14
+            0,
+            16,
+            16
           ],
-          "rotation": 270,
-          "texture": "#base",
+          "texture": "#bottom",
           "cullface": "down"
         }
       }
@@ -85,12 +89,12 @@
     {
       "from": [
         6,
-        3,
+        4,
         6
       ],
       "to": [
         10,
-        6,
+        7,
         10
       ],
       "faces": {
@@ -135,12 +139,12 @@
     {
       "from": [
         5,
-        3,
+        4,
         5
       ],
       "to": [
         11,
-        6,
+        7,
         11
       ],
       "faces": {
@@ -185,12 +189,12 @@
     {
       "from": [
         3,
-        6,
+        7,
         3
       ],
       "to": [
         13,
-        7,
+        8,
         13
       ],
       "faces": {
@@ -244,12 +248,12 @@
     {
       "from": [
         0,
-        7,
+        8,
         0
       ],
       "to": [
         16,
-        9,
+        10,
         16
       ],
       "faces": {
@@ -312,12 +316,12 @@
     {
       "from": [
         6,
-        9.02,
+        10.02,
         6
       ],
       "to": [
         10,
-        9.02,
+        10.02,
         10
       ],
       "rotation": {
@@ -344,7 +348,7 @@
     {
       "from": [
         7,
-        8,
+        9,
         7
       ],
       "to": [
@@ -358,7 +362,7 @@
             0,
             4,
             2,
-            12
+            11
           ],
           "texture": "#rod"
         },
@@ -367,7 +371,7 @@
             0,
             4,
             2,
-            12
+            11
           ],
           "texture": "#rod"
         },
@@ -376,7 +380,7 @@
             0,
             4,
             2,
-            12
+            11
           ],
           "texture": "#rod"
         },
@@ -385,7 +389,7 @@
             0,
             4,
             2,
-            12
+            11
           ],
           "texture": "#rod"
         },
@@ -403,12 +407,12 @@
     {
       "from": [
         10,
-        12,
+        13,
         10
       ],
       "to": [
         6,
-        9,
+        10,
         6
       ],
       "rotation": {
@@ -462,12 +466,12 @@
     {
       "from": [
         6,
-        9,
+        10,
         6
       ],
       "to": [
         10,
-        12,
+        13,
         10
       ],
       "rotation": {

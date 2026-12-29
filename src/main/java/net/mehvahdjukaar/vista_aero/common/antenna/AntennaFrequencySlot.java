@@ -21,7 +21,7 @@ public class AntennaFrequencySlot extends ValueBoxTransform.Sided {
     @Override
     public Vec3 getLocalOffset(final LevelAccessor level, final BlockPos pos, final BlockState state) {
         return super.getLocalOffset(level, pos, state)
-                .add(Vec3.atLowerCornerOf(state.getValue(BroadcastAntennaBlock.FACING).getNormal()).scale(-6 / 16f));
+                .add(Vec3.atLowerCornerOf(state.getValue(BroadcastAntennaBlock.FACING).getNormal()).scale(-5 / 16f));
     }
 
     @Override
@@ -40,11 +40,6 @@ public class AntennaFrequencySlot extends ValueBoxTransform.Sided {
             return false;
         }
         return localHit.distanceTo(offset) < this.scale / 1.5f;
-    }
-
-    @Override
-    public float getScale() {
-        return .35f;
     }
 
     @Override

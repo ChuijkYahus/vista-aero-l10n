@@ -1,8 +1,8 @@
 package net.mehvahdjukaar.vista_aero.mixins;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import net.mehvahdjukaar.vista_aero.client.NightVisionLens;
-import net.mehvahdjukaar.vista_aero.client.ThermalLens;
+import net.mehvahdjukaar.vista_aero.client.lens.NightVisionLens;
+import net.mehvahdjukaar.vista_aero.client.lens.ThermalLens;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;

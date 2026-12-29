@@ -6,11 +6,19 @@ import com.simibubi.create.api.registry.CreateRegistries;
 import net.mehvahdjukaar.moonlight.api.misc.RegSupplier;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
-import net.mehvahdjukaar.moonlight.api.platform.network.NetworkHelper;
 import net.mehvahdjukaar.vista.VistaMod;
 import net.mehvahdjukaar.vista.api.VideoContent;
-import net.mehvahdjukaar.vista_aero.common.*;
+import net.mehvahdjukaar.vista_aero.common.antenna.AntennaLinkHandler;
+import net.mehvahdjukaar.vista_aero.common.antenna.BroadcastAntennaBlock;
+import net.mehvahdjukaar.vista_aero.common.antenna.BroadcastAntennaBlockEntity;
+import net.mehvahdjukaar.vista_aero.common.cable.*;
+import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlock;
+import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlockEntity;
+import net.mehvahdjukaar.vista_aero.common.projector.ProjectorValueSettingsInputHandler;
+import net.mehvahdjukaar.vista_aero.common.tv.DisplayTextContent;
+import net.mehvahdjukaar.vista_aero.common.tv.TvDisplayTarget;
 import net.mehvahdjukaar.vista_aero.configs.VistaAeroConfigs;
+import net.mehvahdjukaar.vista_aero.network.ModNetwork;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -112,11 +120,12 @@ public class VistaAero {
 
     public VistaAero() {
         VistaAeroConfigs.init();
+        ModNetwork.init();
 
         RegHelper.addItemsToTabsRegistration(VistaAero::addItemsToTabs);
 
         NeoForge.EVENT_BUS.addListener(AntennaLinkHandler::onBlockActivated);
-        NetworkHelper.addNetworkRegistration(e -> e.registerServerBound(ServerBoundLinkCablePacket.CODEC), 1);
+        NeoForge.EVENT_BUS.addListener(ProjectorValueSettingsInputHandler::onBlockActivated);
 
         if (PlatHelper.getPhysicalSide().isClient()) {
             VistaAeroClient.init();
@@ -125,7 +134,6 @@ public class VistaAero {
 
     private static void addItemsToTabs(RegHelper.ItemToTabEvent event) {
         event.addAfter(VISTA_TAB, i -> i.is(VistaMod.TV.get().asItem()), CASSETTE_PLAYER.get());
-        //crystalline can be disabled
         event.addBefore(VISTA_TAB, i -> i.is(VistaMod.CRYSTALLINE.get()) || i.is(VistaMod.SOJOURN_MUSIC_DISC.get()),
                 BROADCAST_ANTENNA.get(), VIDEO_CABLE_CONNECTOR.get(), VIDEO_CABLE.get(),
                 VIDEO_SWITCH.get(), OPTIC_MECHANISM.get(), RESONATOR.get());

@@ -6,9 +6,22 @@ import net.mehvahdjukaar.vista.VistaMod;
 import net.mehvahdjukaar.vista.VistaModClient;
 import net.mehvahdjukaar.vista.api.ITvCassette;
 import net.mehvahdjukaar.vista.api.VistaClientApi;
-import net.mehvahdjukaar.vista_aero.client.*;
-import net.mehvahdjukaar.vista_aero.common.CassettePlayerBlockEntity;
-import net.mehvahdjukaar.vista_aero.common.DisplayTextContent;
+import net.mehvahdjukaar.vista_aero.client.AntennaWaveParticle;
+import net.mehvahdjukaar.vista_aero.client.ClientCableItemHandler;
+import net.mehvahdjukaar.vista_aero.client.lens.GogglesLens;
+import net.mehvahdjukaar.vista_aero.client.lens.NightVisionLens;
+import net.mehvahdjukaar.vista_aero.client.lens.RangefinderLens;
+import net.mehvahdjukaar.vista_aero.client.lens.ThermalLens;
+import net.mehvahdjukaar.vista_aero.client.ponder.VistaAeroPonderPlugin;
+import net.mehvahdjukaar.vista_aero.client.projector.ProjectorScrollValueRenderer;
+import net.mehvahdjukaar.vista_aero.client.projector.ProjectorValueSettingsClient;
+import net.mehvahdjukaar.vista_aero.client.renderer.BroadcastAntennaRenderer;
+import net.mehvahdjukaar.vista_aero.client.renderer.VideoCableRenderer;
+import net.mehvahdjukaar.vista_aero.client.renderer.VideoCameraItemRenderer;
+import net.mehvahdjukaar.vista_aero.client.renderer.VideoCameraModel;
+import net.mehvahdjukaar.vista_aero.client.video_source.DisplayTextVideoSource;
+import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlockEntity;
+import net.mehvahdjukaar.vista_aero.common.tv.DisplayTextContent;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -44,6 +57,8 @@ public class VistaAeroClient {
     private static void onClientTick(ClientTickEvent.Post event) {
         BroadcastAntennaRenderer.tick();
         ClientCableItemHandler.tick();
+        ProjectorScrollValueRenderer.tick();
+        ProjectorValueSettingsClient.tick();
     }
 
     private static void registerBlockEntityRenderers(ClientHelper.BlockEntityRendererEvent event) {

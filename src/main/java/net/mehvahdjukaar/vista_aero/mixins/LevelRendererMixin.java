@@ -1,6 +1,6 @@
 package net.mehvahdjukaar.vista_aero.mixins;
 
-import net.mehvahdjukaar.vista_aero.client.ThermalLens;
+import net.mehvahdjukaar.vista_aero.client.lens.ThermalLens;
 import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

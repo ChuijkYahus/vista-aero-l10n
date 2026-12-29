@@ -30,7 +30,8 @@ public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlo
     private static final EnumMap<Direction, VoxelShape> SHAPES = MthUtils.getAllRotatedVoxelShapes(Shapes.or(
             Block.box(0, 0, 0, 16, 16, 6), Block.box(5, 5, 6, 11, 11, 9),
             Block.box(3, 3, 9, 13, 13, 10),
-            Block.box(0, 0, 10, 16, 16, 12), Block.box(7, 7, 11, 9, 9, 16)));
+            Block.box(0, 0, 10, 16, 16, 12), Block.box(7, 7, 12, 9, 9, 13),
+            Block.box(6.5, 6.5, 13, 9.5, 9.5, 16)));
 
     public BroadcastAntennaBlock(Properties properties) {
         super(properties);

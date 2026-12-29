@@ -19,7 +19,7 @@
   "vista_aero.gui.projector.pitch": "Pitch",
   "vista_aero.configuration.broadcast_antenna": "Broadcast Antenna",
   "vista_aero.configuration.broadcast_antenna.range": "Range",
-  "vista_aero.configuration.broadcast_antenna.range.description": "Range in blocks. Additional rods on top will add half of this each.",
+  "vista_aero.configuration.broadcast_antenna.range.description": "Range in blocks. Additional rods on top will add half of this each. Bars on the sides of other bars add a quarter.",
   "vista_aero.ponder.television.header": "Video System",
   "vista_aero.ponder.television_intro.header": "Watching videos on Televisions",
   "vista_aero.ponder.television_intro.text_1": "Televisions show the output of any video source next to them",

@@ -46,6 +46,6 @@ public class VideoSwitchBlockEntity extends CablePlugBlockEntity {
     public Vec3 getAttachmentPoint(int plug) {
         return Vec3.atCenterOf(worldPosition)
                 .add(0, -0.28125, 0)
-                .add(this.getPlugDir(plug).scale(0.375));
+                .add(this.getPlugDir(plug).scale(0.5));
     }
 }

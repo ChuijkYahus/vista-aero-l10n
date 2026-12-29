@@ -104,16 +104,23 @@ public class VideoCableRenderer implements BlockEntityRenderer<CablePlugBlockEnt
 
         final int color = -1;
 
-        float stretch = (float) Mth.clampedMap(center.distance(otherCenter) / VideoCableItem.MAX_LENGTH, 0.7, 1, 1, 0.5);
+        double dist = center.distance(otherCenter);
+        //safety
+        if (dist < 0.01) {
+            ps.popPose();
+            return;
+        }
 
-        double straight = 1 / 16d;
+        float stretch = (float) Mth.clampedMap(dist / VideoCableItem.MAX_LENGTH, 0.7, 1, 1, 0.5);
+
+        double straight = Math.min(1 / 16d, dist / 3);
         Vector3dc end = otherCenter.sub(center, new Vector3d());
         final List<SplinePoint> splinePoints = this.generateSpline(
                 normalA.mul(straight, new Vector3d()),
                 end.fma(straight, normalB, new Vector3d()),
                 normalA,
                 normalB,
-                CablePlugBlockEntity.getHandleLength(center.distance(otherCenter)) * stretch
+                CablePlugBlockEntity.getHandleLength(dist) * stretch
         );
         splinePoints.addFirst(new SplinePoint(JOMLConversion.ZERO, normalA));
         splinePoints.addLast(new SplinePoint(end, normalB.negate(new Vector3d())));
@@ -154,7 +161,8 @@ public class VideoCableRenderer implements BlockEntityRenderer<CablePlugBlockEnt
             twist += Math.PI;
         }
 
-        final float uvScale = 1;
+        //whole number of pixels so both ends start on a full one
+        final float uvScale = (float) (Math.round(totalSpringLength * 16) / (totalSpringLength * 16));
         double runningSpringLength = 0.0;
 
         matrix.set(

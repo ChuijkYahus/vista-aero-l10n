@@ -14,11 +14,11 @@ import net.mehvahdjukaar.vista_aero.configs.VistaAeroConfigs;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.RodBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -92,16 +92,37 @@ public class BroadcastAntennaBlockEntity extends SmartBlockEntity implements IHa
         int rods = 0;
         while (rods < MAX_RODS) {
             BlockState above = level.getBlockState(worldPosition.relative(facing, rods + 1));
-            if (!(above.getBlock() instanceof RodBlock) || above.getValue(RodBlock.FACING).getAxis() != facing.getAxis()) {
-                break;
-            }
+            boolean isAlignedRod = above.getBlock() instanceof LightningRodBlock && above.getValue(LightningRodBlock.FACING).getAxis() == facing.getAxis();
+            if (!isAlignedRod && !isBars(above)) break;
             rods++;
         }
         return rods;
     }
 
+    private float getRodsStrength() {
+        Direction facing = getBlockState().getValue(BroadcastAntennaBlock.FACING);
+        int rods = countRods();
+        float strength = rods;
+        for (int i = 1; i <= rods; i++) {
+            BlockPos p = worldPosition.relative(facing, i);
+            if (isBars(level.getBlockState(p))) {
+                for (Direction d : Direction.values()) {
+                    if (d.getAxis() != facing.getAxis() && isBars(level.getBlockState(p.relative(d)))) {
+                        strength += 0.5f;
+                        //half powe for side
+                    }
+                }
+            }
+        }
+        return strength;
+    }
+
+    private static boolean isBars(BlockState state) {
+        return state.getBlock() instanceof IronBarsBlock;
+    }
+
     private int computeRange() {
-        return VistaAeroConfigs.ANTENNA_RANGE.get() + VistaAeroConfigs.getAntennaRangePerRod() * countRods();
+        return VistaAeroConfigs.ANTENNA_RANGE.get() + (int) (VistaAeroConfigs.getAntennaRangePerRod() * getRodsStrength());
     }
 
     @Override

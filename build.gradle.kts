@@ -48,8 +48,14 @@ upload {
     }
 }
 
-//publish all is just for vista
-if (gradle.startParameter.taskNames.any { it.endsWith("buildAndPublishAll") }) {
-    tasks.matching { it.name == "curseforge" || it.name == "modrinth" || it.name.startsWith("publish") }
-        .configureEach { enabled = false }
+val publishTasks = tasks.matching { it.name == "curseforge" || it.name == "modrinth" || it.name.startsWith("publish") }
+
+tasks.register("buildAndPublishAll") {
+    group = "build"
+    dependsOn("build", "curseforge", "modrinth", "publish")
 }
+publishTasks.configureEach { mustRunAfter("build") }
+
+val isVistaRelease = gradle.startParameter.currentDir != projectDir &&
+        gradle.startParameter.taskNames.any { it.removePrefix(":") == "buildAndPublishAll" }
+if (isVistaRelease) publishTasks.configureEach { enabled = false }

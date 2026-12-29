@@ -1,3 +1,7 @@
-- added basic ponder
-- changed some models and textures slightly
-- cable has a sound
+- added spyglass lens & goggle lens
+- display link text now gets typed out on tvs
+- display link outline covers the whole tv
+- clicking a cassette player with a cassette swaps it
+- added steampunk tv resource pack
+- antenna range is now configurable
+- misc fixes

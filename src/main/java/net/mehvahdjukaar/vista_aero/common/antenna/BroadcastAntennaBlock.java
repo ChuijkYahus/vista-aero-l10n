@@ -28,9 +28,9 @@ public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlo
 
     public static final MapCodec<BroadcastAntennaBlock> CODEC = simpleCodec(BroadcastAntennaBlock::new);
     private static final EnumMap<Direction, VoxelShape> SHAPES = MthUtils.getAllRotatedVoxelShapes(Shapes.or(
-            Block.box(1, 1, 0, 15, 15, 3), Block.box(5, 5, 3, 11, 11, 6),
-            Block.box(3, 3, 6, 13, 13, 7),
-            Block.box(0, 0, 7, 16, 16, 9), Block.box(7, 7, 8, 9, 9, 16)));
+            Block.box(0, 0, 0, 16, 16, 4), Block.box(5, 5, 4, 11, 11, 7),
+            Block.box(3, 3, 7, 13, 13, 8),
+            Block.box(0, 0, 8, 16, 16, 10), Block.box(7, 7, 9, 9, 9, 16)));
 
     public BroadcastAntennaBlock(Properties properties) {
         super(properties);

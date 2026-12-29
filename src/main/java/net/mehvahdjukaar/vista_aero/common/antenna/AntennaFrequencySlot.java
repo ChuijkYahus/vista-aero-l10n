@@ -34,6 +34,20 @@ public class AntennaFrequencySlot extends ValueBoxTransform.Sided {
     }
 
     @Override
+    public boolean testHit(final LevelAccessor level, final BlockPos pos, final BlockState state, final Vec3 localHit) {
+        final Vec3 offset = this.getLocalOffset(level, pos, state);
+        if (offset == null) {
+            return false;
+        }
+        return localHit.distanceTo(offset) < this.scale / 1.5f;
+    }
+
+    @Override
+    public float getScale() {
+        return .35f;
+    }
+
+    @Override
     protected boolean isSideActive(final BlockState state, final Direction direction) {
         return direction.getAxis() != state.getValue(BroadcastAntennaBlock.FACING).getAxis();
     }

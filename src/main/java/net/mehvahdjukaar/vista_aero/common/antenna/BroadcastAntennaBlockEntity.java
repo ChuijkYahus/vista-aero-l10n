@@ -36,7 +36,6 @@ public class BroadcastAntennaBlockEntity extends SmartBlockEntity implements IHa
     private Map<BlockPos, Float> lastLinkStrength = Map.of();
     private int waveTimer = 0;
 
-    //set by super constructor dont initialize
     private ScrollValueBehaviour frequency;
 
     public BroadcastAntennaBlockEntity(BlockPos pos, BlockState state) {
@@ -45,9 +44,7 @@ public class BroadcastAntennaBlockEntity extends SmartBlockEntity implements IHa
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        behaviours.add(frequency = new ScrollValueBehaviour(Component.translatable("vista_aero.gui.antenna.frequency"), this, new AntennaFrequencySlot())
-                .between(0, 256)
-                .withCallback(i -> markLinkedChanged()));
+        behaviours.add(frequency = new AntennaScrollValueBehaviour(this).between(0, 256));
     }
 
     public static List<BlockPos> getAntennasInRange(Level level, BlockPos pos) {
@@ -168,7 +165,7 @@ public class BroadcastAntennaBlockEntity extends SmartBlockEntity implements IHa
         markLinkedChanged();
     }
 
-    private void markLinkedChanged() {
+    public void markLinkedChanged() {
         CableNetwork.markChanged(level, worldPosition);
         for (BlockPos p : getLinkedAntennas()) {
             CableNetwork.markChanged(level, p);
@@ -186,14 +183,21 @@ public class BroadcastAntennaBlockEntity extends SmartBlockEntity implements IHa
     @Override
     public void tick() {
         super.tick();
-        if (level.isClientSide) {
-            //game time is frozen in ponder
-            if (waveTimer++ % 12 == 0) spawnWaves();
-        } else if (level.getGameTime() % 10 == 0) {
-            updateRange();
-            if (SableCompat.isOnSubLevel(level, worldPosition)) {
-                updateMovingLinks();
-            }
+        //game time is frozen in ponder
+        if (level.isClientSide && waveTimer++ % 12 == 0) spawnWaves();
+    }
+
+    @Override
+    public void lazyTick() {
+        super.lazyTick();
+        if (level.isClientSide) return;
+
+        updateRange();
+        if (SableCompat.isOnSubLevel(level, worldPosition)) {
+            //for (BlockPos p : getLinkedAntennas()) {
+            //    CableNetwork.markChanged(level, p);
+            //}
+            updateMovingLinks();
         }
     }
 }

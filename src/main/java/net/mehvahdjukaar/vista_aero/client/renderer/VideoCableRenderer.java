@@ -106,13 +106,17 @@ public class VideoCableRenderer implements BlockEntityRenderer<CablePlugBlockEnt
 
         float stretch = (float) Mth.clampedMap(center.distance(otherCenter) / VideoCableItem.MAX_LENGTH, 0.7, 1, 1, 0.5);
 
+        double straight = 1 / 16d;
+        Vector3dc end = otherCenter.sub(center, new Vector3d());
         final List<SplinePoint> splinePoints = this.generateSpline(
-                JOMLConversion.ZERO,
-                otherCenter.sub(center, new Vector3d()),
+                normalA.mul(straight, new Vector3d()),
+                end.fma(straight, normalB, new Vector3d()),
                 normalA,
                 normalB,
                 CablePlugBlockEntity.getHandleLength(center.distance(otherCenter)) * stretch
         );
+        splinePoints.addFirst(new SplinePoint(JOMLConversion.ZERO, normalA));
+        splinePoints.addLast(new SplinePoint(end, normalB.negate(new Vector3d())));
 
         final int totalPoints = splinePoints.size();
 

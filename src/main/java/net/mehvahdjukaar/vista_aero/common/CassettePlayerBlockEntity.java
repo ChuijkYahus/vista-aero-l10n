@@ -1,6 +1,8 @@
 package net.mehvahdjukaar.vista_aero.common;
 
 import net.mehvahdjukaar.moonlight.api.block.ItemDisplayTile;
+import net.mehvahdjukaar.moonlight.api.misc.InvPlacer;
+import net.mehvahdjukaar.moonlight.api.util.Utils;
 import net.mehvahdjukaar.vista.VistaMod;
 import net.mehvahdjukaar.vista.api.ITvCassette;
 import net.mehvahdjukaar.vista.api.VideoContent;
@@ -14,6 +16,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -106,6 +110,20 @@ public class CassettePlayerBlockEntity extends ItemDisplayTile implements ICable
         return true;
     }
 
+
+    @Override
+    public ItemInteractionResult interactWithPlayerItem(Player player, InteractionHand handIn, ItemStack handItem, int slot) {
+        boolean swapsTape = handIn == InteractionHand.MAIN_HAND && !this.isEmpty() && handItem.getItem() instanceof ITvCassette;
+        if (!swapsTape) return super.interactWithPlayerItem(player, handIn, handItem, slot);
+
+        ItemStack old = this.removeItemNoUpdate(slot);
+        onItemRemoved(player, old, slot);
+        var res = super.interactWithPlayerItem(player, handIn, handItem, slot);
+        if (!level.isClientSide) {
+            Utils.addItemOrDrop(player, old, InvPlacer.handOrExistingOrAny(handIn));
+        }
+        return res;
+    }
 
     @Override
     public SoundEvent getAddItemSound() {

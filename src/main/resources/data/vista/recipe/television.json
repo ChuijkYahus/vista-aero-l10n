@@ -8,7 +8,7 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "TPP",
-    "TEP",
+    "TER",
     "TPP"
   ],
   "key": {
@@ -20,6 +20,9 @@
     },
     "E": {
       "item": "create:electron_tube"
+    },
+    "R": {
+      "item": "minecraft:redstone"
     }
   },
   "result": {

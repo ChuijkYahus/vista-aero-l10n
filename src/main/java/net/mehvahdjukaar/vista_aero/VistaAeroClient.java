@@ -31,7 +31,7 @@ public class VistaAeroClient {
         ClientHelper.addItemRenderersRegistration(VistaAeroClient::registerItemRenderers);
         ClientHelper.addBlockColorsRegistration(VistaAeroClient::registerBlockColors);
         ClientHelper.addClientSetup(VistaAeroClient::onClientSetup);
-        ClientHelper.registerOptionalTexturePack(VistaAero.res("steampunk_tv"), false);
+        ClientHelper.registerOptionalTexturePack(VistaAero.res("steampunk_tv"), true);
     }
 
     private static void onClientSetup() {
